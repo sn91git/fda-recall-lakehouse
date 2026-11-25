@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "disclaimer": "SYNTHETIC TEST FIXTURE in the openFDA drug/enforcement shape. Not real FDA records.",
+    "results": {"skip": 0, "limit": 5, "total": 5}
+  },
+  "results": [
+    {
+      "recall_number": "D-0001-2026",
+      "event_id": "90001",
+      "classification": "Class II",
+      "status": "Ongoing",
+      "recalling_firm": "Example Pharma Inc.",
+      "city": "Newark",
+      "state": "NJ",
+      "country": "United States",
+      "product_type": "Drugs",
+      "product_description": "Metformin Hydrochloride Extended-Release Tablets, USP, 500 mg, 100-count bottle",
+      "product_quantity": "12,000 bottles",
+      "reason_for_recall": "CGMP Deviations: detection of N-Nitrosodimethylamine (NDMA) impurity above the acceptable intake limit.",
+      "distribution_pattern": "Nationwide",
+      "code_info": "Lot 1234A, Exp 06/2027",
+      "voluntary_mandated": "Voluntary: Firm initiated",
+      "initial_firm_notification": "Letter",
+      "recall_initiation_date": "20260105",
+      "center_classification_date": "20260201",
+      "report_date": "20260211",
+      "openfda": {}
+    },
+    {
+      "recall_number": "D-0001-2026",
+      "event_id": "90001",
+      "classification": "Class II",
+      "status": "Terminated",
+      "recalling_firm": "Example Pharma Inc.",
+      "city": "Newark",
+      "state": "NJ",
+      "country": "United States",
+      "product_type": "Drugs",
+      "product_description": "Metformin Hydrochloride Extended-Release Tablets, USP, 500 mg, 100-count bottle",
+      "product_quantity": "12,000 bottles",
+      "reason_for_recall": "CGMP Deviations: detection of N-Nitrosodimethylamine (NDMA) impurity above the acceptable intake limit.",
+      "distribution_pattern": "Nationwide",
+      "code_info": "Lot 1234A, Exp 06/2027",
+      "voluntary_mandated": "Voluntary: Firm initiated",
+      "initial_firm_notification": "Letter",
+      "recall_initiation_date": "20260105",
+      "center_classification_date": "20260201",
+      "report_date": "20260610",
+      "termination_date": "20260601",
+      "openfda": {}
+    },
+    {
+      "recall_number": "D-0002-2026",
+      "event_id": "90002",
+      "classification": "Class I",
+      "status": "Ongoing",
+      "recalling_firm": "Sample Sterile Labs LLC",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States",
+      "product_type": "Drugs",
+      "product_description": "Ondansetron Injection, USP, 2 mg/mL, 20 mL multi-dose vial, Rx only",
+      "product_quantity": "3,400 vials",
+      "reason_for_recall": "Lack of Assurance of Sterility: microbial growth was observed in media fill simulations.",
+      "distribution_pattern": "TX, OK, LA",
+      "code_info": "Lot 55B",
+      "voluntary_mandated": "Voluntary: Firm initiated",
+      "initial_firm_notification": "E-Mail",
+      "recall_initiation_date": "20260302",
+      "report_date": "20260325",
+      "openfda": {}
+    },
+    {
+      "recall_number": "  ",
+      "event_id": "90003",
+      "classification": "Class III",
+      "reason_for_recall": "Record with blank recall number; should be dropped in silver.",
+      "report_date": "20260401"
+    },
+    {
+      "recall_number": "D-0004-2026",
+      "event_id": "90004",
+      "classification": "Not Yet Classified",
+      "status": "Ongoing",
+      "recalling_firm": "Demo Generics",
+      "product_type": "Drugs",
+      "product_description": "Lisinopril Tablets USP, 10 mg, 90-count bottle",
+      "reason_for_recall": "Labeling: Label Mix-up; bottles labeled as 10 mg contain 20 mg tablets.",
+      "recall_initiation_date": "",
+      "report_date": "20260415"
+    }
+  ]
+}
