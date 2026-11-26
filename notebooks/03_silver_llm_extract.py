@@ -36,7 +36,7 @@ from pyspark.sql import types as T
 from recalls.extractor import extract_batch
 from recalls.schema import PROMPT_VERSION
 
-dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("catalog", "fda_recall_analysis")
 dbutils.widgets.text("schema", "fda_recalls")
 dbutils.widgets.text("endpoint", "databricks-gpt-oss-20b")
 dbutils.widgets.text("batch_size", "200")

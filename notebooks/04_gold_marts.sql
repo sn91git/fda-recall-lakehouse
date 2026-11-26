@@ -5,7 +5,7 @@
 
 -- COMMAND ----------
 
-USE workspace.fda_recalls;
+USE fda_recall_analysis.fda_recalls;
 
 -- COMMAND ----------
 
