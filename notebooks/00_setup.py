@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 00 · Setup
 # MAGIC Creates the schema and a Unity Catalog volume for raw files, tries to download the
@@ -6,7 +10,7 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("catalog", "fda_recall_analysis")
 dbutils.widgets.text("schema", "fda_recalls")
 CATALOG = dbutils.widgets.get("catalog")
 SCHEMA = dbutils.widgets.get("schema")

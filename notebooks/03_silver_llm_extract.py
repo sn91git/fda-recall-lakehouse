@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 03 · Silver: LLM extraction of recall root causes
 # MAGIC Sends `reason_for_recall` + `product_description` to a Databricks-hosted LLM and accepts the answer only
@@ -34,7 +38,7 @@ from recalls.schema import PROMPT_VERSION
 
 dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "fda_recalls")
-dbutils.widgets.text("endpoint", "databricks-meta-llama-3-3-70b-instruct")
+dbutils.widgets.text("endpoint", "databricks-gpt-oss-20b")
 dbutils.widgets.text("batch_size", "200")
 dbutils.widgets.text("max_workers", "4")
 

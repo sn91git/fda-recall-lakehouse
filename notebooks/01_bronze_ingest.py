@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 01 · Bronze: raw enforcement reports
 # MAGIC One row per report exactly as delivered by openFDA, plus source file and ingest timestamp.
@@ -13,7 +17,7 @@ sys.path.append(os.path.abspath("../src"))
 
 from recalls.transforms import read_raw
 
-dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("catalog", "fda_recall_analysis")
 dbutils.widgets.text("schema", "fda_recalls")
 CATALOG = dbutils.widgets.get("catalog")
 SCHEMA = dbutils.widgets.get("schema")

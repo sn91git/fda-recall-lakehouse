@@ -1,7 +1,4 @@
 """PySpark transformations for the bronze and silver layers.
-
-Kept free of Databricks-specific APIs (dbutils, Unity Catalog names) so they
-run unchanged on local Spark for tests, and on any Spark + Delta lakehouse.
 """
 
 from __future__ import annotations

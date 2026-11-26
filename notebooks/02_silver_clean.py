@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 02 · Silver: typed, de-duplicated recalls
 # MAGIC Trims strings, parses `YYYYMMDD` dates, keeps the latest report per `recall_number`,
@@ -13,7 +17,7 @@ sys.path.append(os.path.abspath("../src"))
 
 from recalls.transforms import clean_recalls, quality_report
 
-dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("catalog", "fda_recall_analysis")
 dbutils.widgets.text("schema", "fda_recalls")
 CATALOG = dbutils.widgets.get("catalog")
 SCHEMA = dbutils.widgets.get("schema")
