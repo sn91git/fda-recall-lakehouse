@@ -1,8 +1,11 @@
-"""Prompt for the silver-layer extraction step."""
+"""Prompt for the silver-layer extraction step, built as Spark columns for ai_query."""
 
 from __future__ import annotations
 
 import json
+
+from pyspark.sql import Column
+from pyspark.sql import functions as F
 
 from .schema import RecallExtraction
 
@@ -37,12 +40,29 @@ Rules:
 """
 
 
-def build_messages(reason_for_recall: str, product_description: str | None) -> list[dict]:
-    user = (
-        f"reason_for_recall:\n{reason_for_recall.strip()}\n\n"
-        f"product_description:\n{(product_description or '').strip()[:1500]}"
+def prompt_column(reason: str = "reason_for_recall", product: str = "product_description") -> Column:
+    """ai_query takes one request string per row, so the instructions and the record
+    are sent together."""
+    return F.concat(
+        F.lit(SYSTEM_PROMPT + "\nreason_for_recall:\n"),
+        F.trim(F.col(reason)),
+        F.lit("\n\nproduct_description:\n"),
+        F.substring(F.trim(F.coalesce(F.col(product), F.lit(""))), 1, 1500),
     )
-    return [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user},
-    ]
+
+
+def repair_prompt_column(
+    prompt: str = "prompt", raw: str = "raw_response", error: str = "validation_error"
+) -> Column:
+    """Repair request: the original prompt plus the model's invalid output and what
+    was wrong with it. Rows with no output (API errors) just resend the prompt."""
+    return F.when(F.col(raw).isNull(), F.col(prompt)).otherwise(
+        F.concat(
+            F.col(prompt),
+            F.lit("\n\nYour previous output was:\n"),
+            F.col(raw),
+            F.lit("\n\nIt was invalid: "),
+            F.col(error),
+            F.lit("\nReturn only the corrected JSON object."),
+        )
+    )

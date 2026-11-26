@@ -27,6 +27,8 @@ flowchart LR
 | Silver | `silver_recalls` | Trimmed strings, parsed dates, latest report per `recall_number`, `classification_level`, `recall_year`, `reason_hash`. |
 | Silver | `silver_recall_extractions` | Root cause, contaminant, dosage form, sterility, evidence span, confidence, plus model, prompt version and attempt count. |
 | Silver | `silver_extraction_errors` | Failed extractions with the error and the raw model response. |
+| Silver | `silver_extraction_attempts` | Every raw `ai_query` response per run and attempt, written before validation. |
+| Silver | `silver_extraction_queue` | The recalls selected for the current run. |
 | Gold   | `gold_recalls_by_year` | Volume, severity, share voluntary, days from initiation to report. |
 | Gold   | `gold_root_cause_trends` | Root causes per year and classification. |
 | Gold   | `gold_firm_profile` | Per firm: recalls, Class I count, most common root cause. |
@@ -34,14 +36,22 @@ flowchart LR
 
 ## The extraction step
 
-`src/recalls/` holds plain Python with no Databricks dependencies, so it is unit-tested locally:
+The LLM calls run through Databricks' `ai_query()` SQL function, so Spark sends them to the serving
+endpoint in parallel across the cluster. `src/recalls/` holds the logic as plain PySpark and Pydantic,
+unit-tested locally:
 
 - **`schema.py`**: `RecallExtraction` with closed category sets (`Literal`), bounded confidence and
   `extra="forbid"`. A validator checks that `evidence` is a verbatim span of `reason_for_recall`.
-  A cross-field rule rejects a sterility root cause on a product marked non-sterile.
-- **`extractor.py`**: calls any OpenAI-compatible client. Invalid JSON or schema errors are sent back to
-  the model as a repair turn. Rate limits, 5xx errors and timeouts back off exponentially. Other 4xx
-  errors fail fast. Anything still invalid is returned as a failure so it can be quarantined instead of dropped.
+  A cross-field rule rejects a sterility root cause on a product marked non-sterile. It also builds the
+  JSON schema passed to `ai_query` as `responseFormat`.
+- **`validate.py`**: the same rules as Spark column expressions, so validation runs distributed with no
+  Python UDF. Tests check that it agrees with the Pydantic model case by case.
+- **`llm.py`** and **`prompt.py`**: build the `ai_query` call and the prompt columns. `failOnError => false`
+  keeps a single rate-limited or timed-out row from failing the whole query.
+- **Repair passes**: rows that fail validation are sent again with their invalid output and the error,
+  up to `max_attempts`. Anything still invalid goes to the quarantine table instead of being dropped.
+- **Responses are stored before validation**: `ai_query` is not deterministic, so each pass is written to
+  `silver_extraction_attempts` and read back, instead of re-evaluating a DataFrame and calling the model twice.
 - **Incremental and versioned**: a recall is sent only if no extraction exists for its current
   `reason_hash` and `PROMPT_VERSION`. Re-runs are free unless the text or the prompt changes, and a prompt
   change re-processes everything under the new version.
@@ -50,13 +60,14 @@ flowchart LR
 ## Run it
 
 1. Create a Databricks Free Edition workspace and add this repo under **Workspace → Create → Git folder**.
-2. Run `notebooks/00_setup`. It creates `workspace.fda_recalls` and a `raw` volume, tries to download the
+2. Run `notebooks/00_setup`. It creates `fda_recall_analysis.fda_recalls` and a `raw` volume, tries to download the
    openFDA file, and lists the serving endpoints. If the download is blocked, download
    `drug-enforcement-0001-of-0001.json.zip` from [openFDA](https://open.fda.gov/apis/drug/enforcement/download/),
    unzip it and upload the JSON to the volume.
 3. Run `01_bronze_ingest` and then `02_silver_clean`.
 4. Run `03_silver_llm_extract`. Set the `endpoint` widget to a chat model from the list in step 2.
-   `batch_size` defaults to 200, and you can re-run to process the next batch.
+   `limit` defaults to 200; set it to 0 to process every pending recall. If the smoke test fails on
+   `responseFormat`, switch the `response_format` widget to `json_object` or `none`.
 5. Run `04_gold_marts`.
 6. Optional: chain notebooks 01 to 04 as a Databricks Job.
 
@@ -69,8 +80,9 @@ pytest
 
 ## Design notes and limits
 
-- The LLM calls run on the driver in a small thread pool. That is fine at hundreds of rows. At larger
-  scale I'd move them to `ai_query()` batch inference or a pandas UDF, and add a cost budget per run.
+- `ai_query` throughput is bounded by the serving endpoint. Pay-per-token endpoints are rate-limited; a
+  provisioned-throughput endpoint is the lever for a full backfill. Many recalls share identical reason
+  text, so classifying each distinct reason once would cut the number of calls further.
 - Bronze is a full refresh because openFDA publishes complete snapshots. An incremental source would
   use Auto Loader and Lakeflow Declarative Pipelines with expectations instead of notebook asserts.
 - The transforms use only PySpark and Delta, so they would port to a Microsoft Fabric lakehouse

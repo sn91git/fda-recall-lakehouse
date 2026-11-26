@@ -1,24 +1,10 @@
 from pathlib import Path
 
 import pytest
-from pyspark.sql import SparkSession
 
 from recalls.transforms import clean_recalls, quality_report, read_raw
 
 FIXTURE = str(Path(__file__).parent / "fixtures" / "drug_enforcement_sample.json")
-
-
-@pytest.fixture(scope="session")
-def spark():
-    s = (
-        SparkSession.builder.master("local[1]")
-        .appName("tests")
-        .config("spark.sql.shuffle.partitions", "1")
-        .config("spark.ui.enabled", "false")
-        .getOrCreate()
-    )
-    yield s
-    s.stop()
 
 
 @pytest.fixture(scope="session")
