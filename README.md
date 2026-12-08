@@ -100,8 +100,38 @@ CI runs the same tests on every push and pull request ([`.github/workflows/tests
 
 ## Results
 
-<!-- After running: add row counts, extraction success rate from gold_extraction_quality,
-     and a screenshot of the root-cause chart. -->
+Full run on Azure Databricks, December 2026, over the openFDA bulk file (18,194 enforcement reports in bronze),
+with `databricks-meta-llama-3-3-70b-instruct`, prompt `v2` and the `json_schema` response format.
+
+| Measure (`gold_extraction_quality`) | Value |
+| --- | --- |
+| Recalls sent to the model | 18,193 |
+| Passed validation | 18,185 (99.96%) |
+| Quarantined after 3 attempts | 8 |
+| Average attempts per valid extraction | 1.00 (repairs were rare) |
+| Labelled `other` | 0.5% |
+| Average self-reported confidence | 0.92 (not calibrated; shown for completeness) |
+
+Root causes across all years (`gold_root_cause_trends`):
+
+| Root cause | Recalls | Share |
+| --- | ---: | ---: |
+| `sterility_assurance` | 6,107 | 33.6% |
+| `cgmp_deviation` | 3,476 | 19.1% |
+| `impurity_or_degradant` | 1,546 | 8.5% |
+| `microbial_contamination` | 1,540 | 8.5% |
+| `labeling_or_packaging` | 1,325 | 7.3% |
+| `potency_or_assay` | 901 | 5.0% |
+| `particulate_or_foreign_matter` | 840 | 4.6% |
+| `unapproved_drug` | 677 | 3.7% |
+| `stability` | 572 | 3.1% |
+| `dissolution` | 431 | 2.4% |
+| `container_closure` | 392 | 2.2% |
+| `product_mix_up` | 288 | 1.6% |
+| `other` | 90 | 0.5% |
+
+Passing validation means the answer is well-formed, uses an allowed category and quotes evidence that really is in
+the source text. It does not mean the label is right: accuracy against a hand-labelled sample is not measured yet.
 
 ## Data
 
