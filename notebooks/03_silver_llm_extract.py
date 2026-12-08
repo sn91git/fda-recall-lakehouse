@@ -15,8 +15,8 @@
 # MAGIC Each pass's raw responses are written to `silver_extraction_attempts` before validation. `ai_query` is not
 # MAGIC deterministic, so reading a DataFrame twice would call the model twice.
 # MAGIC
-# MAGIC **Incremental:** only recalls without an extraction for the current `reason_hash` + `prompt_version`
-# MAGIC are sent, so re-running costs nothing unless the text or the prompt changed.
+# MAGIC **Incremental:** only recalls without an extraction for the current `reason_hash` + `prompt_version` + model
+# MAGIC are sent, so re-running costs nothing unless the text, the prompt or the model changed.
 
 # COMMAND ----------
 
@@ -46,7 +46,7 @@ from recalls.validate import validate_responses
 
 dbutils.widgets.text("catalog", "fda_recall_analysis")
 dbutils.widgets.text("schema", "fda_recalls")
-dbutils.widgets.text("endpoint", "databricks-gpt-oss-20b")
+dbutils.widgets.text("endpoint", "databricks-meta-llama-3-3-70b-instruct")
 dbutils.widgets.text("limit", "200")  # 0 = every pending recall
 dbutils.widgets.text("max_attempts", "3")
 dbutils.widgets.text("max_tokens", "1000")
@@ -144,7 +144,12 @@ assert smoke["errorMessage"] is None, smoke["errorMessage"]
 
 # COMMAND ----------
 
-done = spark.table(EXTRACTIONS).filter(F.col("prompt_version") == PROMPT_VERSION).select("recall_number", "reason_hash")
+# A recall is done only if it has an extraction for its current text, this prompt version and this model.
+done = (
+    spark.table(EXTRACTIONS)
+    .filter((F.col("prompt_version") == PROMPT_VERSION) & (F.col("model") == ENDPOINT))
+    .select("recall_number", "reason_hash")
+)
 
 todo = (
     spark.table(SILVER)
