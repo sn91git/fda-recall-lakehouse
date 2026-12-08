@@ -5,7 +5,9 @@ analysis-ready Delta tables. The interesting step is in silver: free-text recall
 classified by an LLM, and the output is accepted only if it passes a Pydantic schema, including a
 check that the cited evidence really appears in the source text.
 
-Personal learning project, built on Databricks Free Edition (November 2026).
+Personal learning project (November 2026), built and run on Azure Databricks with serverless compute and Unity
+Catalog. The notebooks avoid anything Azure-specific and should also run on Databricks Free Edition, but I have not
+tested them there.
 
 ```mermaid
 flowchart LR
@@ -32,7 +34,7 @@ flowchart LR
 | Gold   | `gold_recalls_by_year` | Volume, severity, share voluntary, days from initiation to report. |
 | Gold   | `gold_root_cause_trends` | Root causes per year and classification. |
 | Gold   | `gold_firm_profile` | Per firm: recalls, Class I count, most common root cause. |
-| Gold   | `gold_extraction_quality` | Success rate, average retries, confidence and share of `other`, per model and prompt version. |
+| Gold   | `gold_extraction_quality` | Success rate, average retries, self-reported confidence and share of `other`, for the current extractions per model and prompt version. |
 
 ## The extraction step
 
@@ -53,22 +55,26 @@ unit-tested locally:
 - **Responses are stored before validation**: `ai_query` is not deterministic, so each pass is written to
   `silver_extraction_attempts` and read back, instead of re-evaluating a DataFrame and calling the model twice.
 - **Incremental and versioned**: a recall is sent only if no extraction exists for its current
-  `reason_hash` and `PROMPT_VERSION`. Re-runs are free unless the text or the prompt changes, and a prompt
-  change re-processes everything under the new version.
+  `reason_hash`, `PROMPT_VERSION` and model. Re-runs are free unless the text, the prompt or the model changes,
+  and such a change re-processes everything under the new version. The extractions table holds the current label
+  per recall; every raw response stays in `silver_extraction_attempts`.
 - **No external API key**: the notebook uses the workspace's own Foundation Model API endpoints.
 
 ## Run it
 
-1. Create a Databricks Free Edition workspace and add this repo under **Workspace → Create → Git folder**.
-2. Run `notebooks/00_setup`. It creates `fda_recall_analysis.fda_recalls` and a `raw` volume, tries to download the
+1. Create a Databricks workspace (Free Edition should work) and add this repo under **Workspace → Create → Git folder**.
+2. Run `notebooks/00_setup`. It creates the `fda_recall_analysis` catalog if it is allowed to (otherwise set the
+   `catalog` widget to an existing catalog, e.g. `workspace` on Free Edition), the `fda_recalls` schema and a `raw`
+   volume, tries to download the
    openFDA file, and lists the serving endpoints. If the download is blocked, download
    `drug-enforcement-0001-of-0001.json.zip` from [openFDA](https://open.fda.gov/apis/drug/enforcement/download/),
    unzip it and upload the JSON to the volume.
 3. Run `01_bronze_ingest` and then `02_silver_clean`.
-4. Run `03_silver_llm_extract`. Set the `endpoint` widget to a chat model from the list in step 2.
+4. Run `03_silver_llm_extract`. The `endpoint` widget defaults to `databricks-meta-llama-3-3-70b-instruct`; any
+   chat model from the list in step 2 works.
    `limit` defaults to 200; set it to 0 to process every pending recall. If the smoke test fails on
    `responseFormat`, switch the `response_format` widget to `json_object` or `none`.
-5. Run `04_gold_marts`.
+5. Run `04_gold_marts` (change its `USE` line if you used another catalog or schema).
 6. Optional: chain notebooks 01 to 04 as a Databricks Job.
 
 Local tests:
@@ -77,6 +83,8 @@ Local tests:
 pip install -r requirements-dev.txt   # needs Java for PySpark
 pytest
 ```
+
+CI runs the same tests on every push and pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## Design notes and limits
 
