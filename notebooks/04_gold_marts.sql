@@ -35,7 +35,7 @@ SELECT
   r.classification,
   e.root_cause,
   count(*)                    AS n_recalls,
-  round(avg(e.confidence), 3) AS avg_confidence
+  round(avg(e.confidence), 3) AS avg_self_reported_confidence
 FROM silver_recalls r
 JOIN silver_recall_extractions e
   ON r.recall_number = e.recall_number AND r.reason_hash = e.reason_hash
@@ -50,7 +50,7 @@ AS
 WITH firm_causes AS (
   SELECT r.recalling_firm, e.root_cause, count(*) AS n
   FROM silver_recalls r
-  JOIN silver_recall_extractions e ON r.recall_number = e.recall_number
+  JOIN silver_recall_extractions e ON r.recall_number = e.recall_number AND r.reason_hash = e.reason_hash
   GROUP BY r.recalling_firm, e.root_cause
 ),
 top_cause AS (
@@ -73,11 +73,11 @@ GROUP BY r.recalling_firm, t.top_root_cause;
 
 -- Pipeline observability: how well the extraction step is doing
 CREATE OR REPLACE TABLE gold_extraction_quality
-COMMENT 'Extraction success rate, retries and confidence per model and prompt version'
+COMMENT 'Extraction success rate, retries and self-reported confidence for the current extractions, per model and prompt version'
 AS
 WITH ok AS (
   SELECT model, prompt_version, count(*) AS n_ok,
-         avg(attempts) AS avg_attempts, avg(confidence) AS avg_confidence,
+         avg(attempts) AS avg_attempts, avg(confidence) AS avg_self_reported_confidence,
          avg(CASE WHEN root_cause = 'other' THEN 1 ELSE 0 END) AS share_other
   FROM silver_recall_extractions GROUP BY model, prompt_version
 ),
@@ -95,7 +95,7 @@ SELECT
   coalesce(n_failed, 0)                           AS n_failed,
   round(coalesce(n_ok, 0) / (coalesce(n_ok, 0) + coalesce(n_failed, 0)), 3) AS success_rate,
   round(avg_attempts, 2)                          AS avg_attempts,
-  round(avg_confidence, 3)                        AS avg_confidence,
+  round(avg_self_reported_confidence, 3)                        AS avg_self_reported_confidence,
   round(share_other, 3)                           AS share_other
 FROM ok FULL OUTER JOIN bad
   ON ok.model = bad.model AND ok.prompt_version = bad.prompt_version;
