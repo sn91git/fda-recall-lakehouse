@@ -97,6 +97,12 @@ CI runs the same tests on every push and pull request ([`.github/workflows/tests
   notebook. Only table names and the LLM client would need to change.
 - Root-cause labels come from a model, not from FDA. They are useful for trends but are not an
   official classification. A small hand-labelled sample to measure accuracy is the obvious next step.
+- Quarantined recalls are selected again on every run: the queue only skips recalls with a valid extraction, so the
+  8 persistent failures go back to the model, up to `max_attempts` each time. A cap on attempts per recall across
+  runs would stop that.
+- `silver_recall_extractions` is merged on `recall_number`, so a new prompt version or model replaces the previous
+  label. The raw responses stay in `silver_extraction_attempts`, but comparing two prompt versions side by side
+  would need the label keyed on `reason_hash`, prompt version and model.
 
 ## Results
 
