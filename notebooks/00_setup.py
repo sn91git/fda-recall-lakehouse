@@ -5,7 +5,7 @@
 # ///
 # MAGIC %md
 # MAGIC # 00 · Setup
-# MAGIC Creates the schema and a Unity Catalog volume for raw files, tries to download the
+# MAGIC Creates the catalog (if allowed), the schema and a Unity Catalog volume for raw files, tries to download the
 # MAGIC openFDA drug enforcement bulk file, and lists the LLM endpoints available in this workspace.
 
 # COMMAND ----------
@@ -18,6 +18,13 @@ RAW_DIR = f"/Volumes/{CATALOG}/{SCHEMA}/raw"
 
 # COMMAND ----------
 
+try:
+    spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOG}")
+except Exception as e:
+    raise RuntimeError(
+        f"Catalog '{CATALOG}' does not exist and could not be created ({type(e).__name__}). "
+        "Set the catalog widget to a catalog you can write to (on Free Edition: workspace)."
+    ) from e
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}")
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.{SCHEMA}.raw")
 print("Raw volume:", RAW_DIR)
@@ -29,7 +36,7 @@ print("Raw volume:", RAW_DIR)
 # MAGIC Free Edition only allows outbound traffic to some domains, so the automatic download may be blocked.
 # MAGIC If it is: download `drug-enforcement-0001-of-0001.json.zip` from
 # MAGIC https://open.fda.gov/apis/drug/enforcement/download/ on your laptop, unzip it, and upload the `.json`
-# MAGIC via **Catalog → workspace → fda_recalls → Volumes → raw → Upload to this volume**.
+# MAGIC via **Catalog → your catalog (default `fda_recall_analysis`) → fda_recalls → Volumes → raw → Upload to this volume**.
 
 # COMMAND ----------
 
