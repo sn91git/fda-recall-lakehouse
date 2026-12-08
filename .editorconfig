@@ -1,0 +1,11 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+# Databricks saves notebooks without a final newline. Keep the files in Git the same way,
+# or every save in a Databricks Git folder shows up as a change and blocks branch switches.
+[notebooks/*]
+insert_final_newline = false
